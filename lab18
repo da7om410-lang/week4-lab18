@@ -1,0 +1,52 @@
+import pandas as pd
+from google.colab import files
+
+uploaded = files.upload()  
+filename = list(uploaded.keys())[0]
+
+df = pd.read_csv(filename)
+
+print("Raw data:")
+display(df.head())
+
+age_col = "age"
+
+df["age_equal_width"] = pd.cut(
+    df[age_col],
+    bins=4,
+    labels=["child", "teen", "adult", "senior"]
+)
+
+df["age_equal_freq"] = pd.qcut(
+    df[age_col],
+    q=4,
+    labels=["Q1", "Q2", "Q3", "Q4"]
+)
+
+bins = [0, 12, 18, 35, 60, 100]
+labels = ["child", "teen", "young_adult", "adult", "senior"]
+
+df["age_domain"] = pd.cut(
+    df[age_col],
+    bins=bins,
+    labels=labels
+)
+
+ohe_equal_width = pd.get_dummies(df["age_equal_width"], prefix="ew")
+ohe_equal_freq = pd.get_dummies(df["age_equal_freq"], prefix="ef")
+ohe_domain = pd.get_dummies(df["age_domain"], prefix="domain")
+
+df_ohe = pd.concat([df, ohe_equal_width, ohe_equal_freq, ohe_domain], axis=1)
+
+
+print("=== Equal-Width Bins ===")
+print(df["age_equal_width"].value_counts(), "\n")
+
+print("=== Equal-Frequency Bins ===")
+print(df["age_equal_freq"].value_counts(), "\n")
+
+print("=== Domain Bins ===")
+print(df["age_domain"].value_counts(), "\n")
+
+print("=== One-Hot Encoded Samples ===")
+display(pd.concat([ohe_equal_width, ohe_equal_freq, ohe_domain], axis=1).head())
